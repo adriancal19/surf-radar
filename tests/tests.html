@@ -444,6 +444,12 @@
       same('outlook: ignores the Gulf', parseOutlook(outlookFeed(area('Gulf of America (AL90)', 80)), 40), []);
       same('outlook: ignores the eastern Atlantic', parseOutlook(outlookFeed(area('Eastern Tropical Atlantic (AL91)', 80)), 40), []);
       same('outlook: reads several systems', parseOutlook(outlookFeed(area('Western Atlantic (AL94)', 60) + area('Caribbean Sea (AL95)', 70)), 40).map((system) => system.id), ['AL94', 'AL95']);
+      // The real feed on Dec 3, 2026, after the season ended: the Atlantic entry is there but blank.
+      const offSeasonFeed = `<channel><item><title></title><description><![CDATA[<br /><a href="https://www.nhc.noaa.gov/gtwo.php?basin=atlc&amp;fdays=2"><img alt="Atlantic 2-Day Graphical Outlook Image" /></a><br /><br /><div class='textbackground'><div class='textproduct'><br /><br><br></div></div><br />]]></description><link>https://www.nhc.noaa.gov/gtwo.php?basin=atlc</link></item><item><title></title><description><![CDATA[]]></description><link>https://www.nhc.noaa.gov/gtwo.php?basin=epac</link></item></channel>`;
+      same('outlook: a blank entry outside hurricane season means no systems', parseOutlook(offSeasonFeed, 40), []);
+      let brokenFeedError = null;
+      try { parseOutlook('<channel><item><title>Something else</title></item></channel>', 40); } catch (error) { brokenFeedError = error.message; }
+      same('outlook: a feed with no Atlantic entry at all is still an error', brokenFeedError, 'Atlantic outlook not found in the feed.');
       same('outlook: does not read the Pacific section', parseOutlook(outlookFeed('Tropical cyclone formation is not expected during the next 7 days.<br><br>'), 40), []);
       same('outlook: reads a near-zero chance', parseOutlook(outlookFeed(area('Caribbean Sea', 'near 0').replace('medium...near 0', 'low...near 0')), 0)[0].chance7Day, 0);
       let outlookThrew = false;

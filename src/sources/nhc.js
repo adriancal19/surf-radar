@@ -38,10 +38,16 @@ const outsideSwellRegion = (heading) => /gulf|eastern (tropical )?atlantic|afric
 
 // Reads the Atlantic section of the outlook feed. Each disturbance is a paragraph that opens
 // with a place name and contains a line like "Formation chance through 7 days...low...10 percent."
+// Outside hurricane season (December to mid-May) NHC leaves the Atlantic entry blank, with no
+// title or text, so it's found by its link too, and a blank entry means nothing to report.
+// Only a feed with no Atlantic entry at all counts as broken.
 export function parseOutlook(xml, minChance) {
   const item = xml
     .split('<item>')
-    .find((part) => part.includes('<title>Atlantic Tropical Weather Outlook</title>'));
+    .find(
+      (part) =>
+        part.includes('<title>Atlantic Tropical Weather Outlook</title>') || part.includes('gtwo.php?basin=atlc'),
+    );
   if (!item) throw new Error('Atlantic outlook not found in the feed.');
 
   const text = item.replace(/<br\s*\/?>/gi, '\n').replace(/[ \t]+\n/g, '\n');
