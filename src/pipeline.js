@@ -16,6 +16,8 @@ import { driveMinutes } from './filters.js';
 import { computeBias, correctionFactor, distanceKm, distanceStrength } from './correction.js';
 import { isBlownOut, scoreConditions, scoreDay, toRating } from './rating.js';
 import { addSurfSeries } from './surf.js';
+import { tideEffect, tideForWindow, turnsOn } from './tide.js';
+import { fetchTides } from './sources/tides.js';
 import { fetchBuoyData } from './sources/ndbc.js';
 import { fetchTropicalData, flagsForDay } from './sources/nhc.js';
 import { fetchMarine, fetchOpenMeteo } from './sources/open-meteo.js';
@@ -93,7 +95,7 @@ function scaled(values, factor) {
   return result;
 }
 
-function buildDay(data, date, dayIndex, settings, profile, nowKey, buoy, tropical, drive, facingDeg) {
+function buildDay(data, date, dayIndex, settings, profile, nowKey, buoy, tropical, drive, facingDeg, tideTurns) {
   const raw = Object.fromEntries(Object.keys(data.models).map((modelId) => [modelId, {}]));
   const blended = {};
   const final = {};
@@ -114,10 +116,14 @@ function buildDay(data, date, dayIndex, settings, profile, nowKey, buoy, tropica
     wind[name] = windAt(data.wind, indexes);
     const windFeel = windInfo(wind[name], facingDeg, settings.wind);
     const conditions = scaled(values, factorAt(buoy, hoursAheadOfWindow(window, date, nowKey), settings));
+    const tide = tideTurns ? tideForWindow(tideTurns, date, window) : null;
+    const tideFeel = tideEffect(tide?.level, conditions.surfHeightFt, settings.tide);
     final[name] = {
       ...conditions,
       windEffect: windFeel?.effect ?? 0,
       blownOut: isBlownOut(conditions.windChopShare, windFeel?.effect ?? 0, profile),
+      tideEffect: tideFeel.effect,
+      shorebreak: tideFeel.shorebreak,
     };
     if (heightSpreadFt !== null) spreadFt = Math.max(spreadFt ?? 0, heightSpreadFt);
 
@@ -136,6 +142,7 @@ function buildDay(data, date, dayIndex, settings, profile, nowKey, buoy, tropica
       windKind: windFeel?.kind ?? null,
       windWarning: windFeel?.warning ?? null,
       windGood: windFeel?.good ?? null,
+      tide,
       score: slotScore,
       rating: toRating(slotScore),
       spreadFt: heightSpreadFt,
@@ -157,6 +164,7 @@ function buildDay(data, date, dayIndex, settings, profile, nowKey, buoy, tropica
     rating: toRating(score),
     confidence: confidenceLabel({ dayIndex, spreadFt }, settings.confidence),
     flags: flagsForDay(tropical, dayIndex, settings.tropical),
+    tides: tideTurns ? turnsOn(tideTurns, date) : [],
   };
 }
 
@@ -199,7 +207,7 @@ function buoyForSpot(spot, status, settings) {
   return { ...status, distanceKm: km, strength: distanceStrength(km, settings.buoyCorrection) };
 }
 
-export function buildSpotForecast(spot, data, settings, nowKey, buoyStatus = null, tropical = []) {
+export function buildSpotForecast(spot, data, settings, nowKey, buoyStatus = null, tropical = [], tideTurns = null) {
   const profile = settings.profiles[settings.activeProfile];
   const dates = [...new Set(data.times.map(dateOf))];
   const buoy = buoyForSpot(spot, buoyStatus, settings);
@@ -210,7 +218,11 @@ export function buildSpotForecast(spot, data, settings, nowKey, buoyStatus = nul
   // blended like everything else.
   const withSurf = {
     ...data,
-    models: addSurfSeries(data.models, { surfFactor: spot.surfFactor ?? 1, facingDeg }, settings.surf),
+    models: addSurfSeries(
+      data.models,
+      { surfFactor: spot.surfFactor ?? 1, facingDeg, swellWindow: spot.swellWindow ?? null },
+      settings.surf,
+    ),
   };
   return {
     ...spot,
@@ -218,7 +230,7 @@ export function buildSpotForecast(spot, data, settings, nowKey, buoyStatus = nul
     nowFactor: factorAt(buoy, 0, settings),
     now: buildNow(withSurf, nowKey, buoy, settings, facingDeg),
     days: dates.map((date, dayIndex) =>
-      buildDay(withSurf, date, dayIndex, settings, profile, nowKey, buoy, tropical, drive, facingDeg),
+      buildDay(withSurf, date, dayIndex, settings, profile, nowKey, buoy, tropical, drive, facingDeg, tideTurns),
     ),
   };
 }
@@ -259,13 +271,27 @@ async function loadBuoyStatuses(buoys, settings, now) {
 
 export async function loadForecast(spots, buoys, settings) {
   const now = new Date();
-  const [data, statuses, tropical] = await Promise.all([
+  const nowKey = localHourKey(now, settings.timezone);
+  const [data, statuses, tropical, tides] = await Promise.all([
     fetchOpenMeteo(spots, settings),
     loadBuoyStatuses(buoys, settings, now),
     fetchTropicalData(settings.tropical, now),
+    // Tide trouble just means no tide effect. It never stops the forecast.
+    fetchTides(
+      spots.map((spot) => spot.tideStation).filter(Boolean),
+      dateOf(nowKey),
+      settings.forecastDays,
+    ).catch(() => ({})),
   ]);
-  const nowKey = localHourKey(now, settings.timezone);
   return spots.map((spot, index) =>
-    buildSpotForecast(spot, data[index], settings, nowKey, statuses[spot.buoyId] ?? null, tropical),
+    buildSpotForecast(
+      spot,
+      data[index],
+      settings,
+      nowKey,
+      statuses[spot.buoyId] ?? null,
+      tropical,
+      tides[spot.tideStation] ?? null,
+    ),
   );
 }

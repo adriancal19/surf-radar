@@ -22,6 +22,7 @@ I don't get to surf often, so a wasted trip costs me a lot. I wanted something t
 - **Labels its confidence**, based on how far ahead the day is and how much the forecast models disagree.
 - **Checks against live buoys**, showing what the nearest buoy is measuring next to the forecast.
 - **Judges the wind against each beach**, noting clean offshore days, warning about onshore ones, and capping the rating when it's blown out. Also flags tropical systems that could send swell.
+- **Knows the tide**, from the nearest NOAA tide station, and marks small surf at high tide as shorebreak, since it breaks right on the sand.
 - **Shows its track record**: how far off its 1-, 3- and 5-day forecasts were against NOAA buoys over the last month.
 - **Sends a daily email** when a spot is forecast at 4 or higher three days out.
 - **Links to free public cams** so you can see the conditions before leaving.
@@ -63,6 +64,8 @@ There's no server. The site is plain HTML, CSS and JavaScript on GitHub Pages, a
 
 **Using swell direction.** The models split the sea into wind chop and up to three swells, each with its own height, period and direction. Each part now becomes surf on its own, counted in full when it's aimed straight at the beach, less at an angle, and not at all when it runs along the coast or out to sea, and the parts combine by energy. One model reports parts that aren't there as 0 ft, which dragged down the averages until those were treated as missing. The Bahamas aren't modeled on top: the forecast points sit between Florida and the islands, so the models already include their shadow. The two cam-checked spots were recalibrated on the real Nov 17 forecast so the new math still matches what the cams showed.
 
+**Getting the size right isn't enough.** On Dec 9 the site called Juno 1–2 ft and Fair. The size was right, but the cams showed it breaking right on the shoreline: the screenshots were taken at high tide, 8:29 am at the Jupiter Inlet jetty, when small waves roll over the bar and only break on the sand. Each spot now uses the nearest ocean-side NOAA tide station, works out how close each time window is to high tide, and takes points off small surf near high tide, capping it at 1 when it's shorebreak. Bigger surf still breaks out on the bar, so the effect fades out by about 3 ft. The same change gave spots their own swell windows where land blocks swell, starting with Cape Canaveral sheltering Cocoa Beach from north swells.
+
 **Checking itself.** Open-Meteo keeps the forecasts each model made 1, 3 and 5 days before every hour of the last month, and NOAA keeps about 45 days of buoy readings. Comparing the two shows the offshore forecast typically missing by under a foot a day or three out, and running about half a foot high. That only checks the offshore part; the beach estimate is still checked against cams.
 
 **Recommending only what's reachable.** An early version suggested a spot "this evening" at 3:30 pm, even though the drive would end around sunset. Today's times now count only if you could get there with 90 minutes left to surf.
@@ -72,6 +75,7 @@ There's no server. The site is plain HTML, CSS and JavaScript on GitHub Pages, a
 ## Known limitations
 
 - **Surf heights are estimates.** They come from offshore models, usually 12–22 km out, scaled by period, direction and per-spot factors that are starting guesses. Only South Beach and Jupiter have been checked against cams so far.
+- **Tide effects are a single rule for every spot.** Some breaks may handle high tide better than others; the rule can be tuned per spot as cam checks come in.
 - **Wind effects are starting guesses** too, and the free wind data has a daily limit per visitor.
 - **Ratings aren't fully tuned yet.** They rest on my starting preferences and need checking against more real sessions.
 - **Drive times are estimates** without traffic, calibrated to a single real-world trip.
@@ -88,13 +92,14 @@ src/blend.js                 combines models and measures disagreement
 src/correction.js            live buoy correction
 src/surf.js                  offshore forecast → surf at the beach
 src/wind.js                  offshore, cross-shore or onshore at each beach
+src/tide.js                  tide level in each window, and shorebreak
 src/rating.js                the 1–5 score
 src/track.js                 the track record against NOAA buoys
 src/confidence.js            confidence labels
 src/filters.js               sorting, filters and the best time to go
 src/alerts.js                what to email and what it says
 src/map.js, src/app.js       draws the map and the page
-src/sources/                 Open-Meteo, NDBC and NHC data
+src/sources/                 Open-Meteo, NDBC, NHC and NOAA tide data
 scripts/                     code the scheduled GitHub jobs run
 .github/workflows/           the schedules
 tests/tests.html             the test suite
@@ -114,5 +119,5 @@ Email alerts need three GitHub secrets: `RESEND_API_KEY`, `ALERT_FROM` and `ALER
 ## Credits
 
 - Weather and marine data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This data is free for non-commercial use, so this project is non-commercial.
-- Buoy readings from [NOAA NDBC](https://www.ndbc.noaa.gov/) and tropical systems from the [National Hurricane Center](https://www.nhc.noaa.gov/).
+- Tide predictions from [NOAA Tides & Currents](https://tidesandcurrents.noaa.gov/). Buoy readings from [NOAA NDBC](https://www.ndbc.noaa.gov/) and tropical systems from the [National Hurricane Center](https://www.nhc.noaa.gov/).
 - Drive times based on road distances from [OSRM](https://project-osrm.org/), using map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
