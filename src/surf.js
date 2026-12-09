@@ -12,8 +12,11 @@
 //   shallow water.
 // - Direction factor: waves aimed straight at the beach count in full; waves arriving at
 //   an angle bend and spread as they come in, so they count for less; waves running along
-//   the coast or out to sea don't count. The Bahamas aren't handled here: the forecast
-//   points sit between Florida and the islands, so the models already include their shadow.
+//   the coast or out to sea don't count. On top of that, a spot can have a swell window,
+//   the directions local land doesn't block (Cape Canaveral shelters Cocoa Beach from north
+//   swells). Swell from outside it is cut hard. The Bahamas aren't handled here: the
+//   forecast points sit between Florida and the islands, so the models already include
+//   their shadow.
 // - Spot factor: how much of the swell reaches that beach, mostly down to how wide the
 //   shallow shelf is.
 //
@@ -41,12 +44,24 @@ export function directionFactor(fromDeg, facingDeg) {
   return off >= 90 ? 0 : Math.sqrt(Math.cos(off * toRadians));
 }
 
+// 1 inside a spot's swell window [fromDeg, toDeg] (clockwise), dropping to rules.blockedKeep
+// over rules.windowTaperDeg outside it, since land blocks less sharply than a line. No
+// window or an unknown direction counts in full.
+export function windowFactor(fromDeg, swellWindow, rules) {
+  if (!swellWindow || !Number.isFinite(fromDeg)) return 1;
+  const [start, end] = swellWindow;
+  const span = (end - start + 360) % 360;
+  if ((fromDeg - start + 360) % 360 <= span) return 1;
+  const outside = Math.min(angleBetween(fromDeg, start), angleBetween(fromDeg, end));
+  return Math.max(rules.blockedKeep, 1 - ((1 - rules.blockedKeep) * outside) / rules.windowTaperDeg);
+}
+
 // Surf from one part, before the spot factor. A missing period counts as the neutral 1.
 // Models report an absent part as 0 ft, which gives nothing.
-export function partSurfFt(heightFt, periodS, fromDeg, facingDeg, rules) {
+export function partSurfFt(heightFt, periodS, fromDeg, facingDeg, rules, swellWindow = null) {
   if (!Number.isFinite(heightFt) || heightFt <= 0) return null;
   const period = Number.isFinite(periodS) && periodS > 0 ? interpolate(rules.periodCurve, periodS) : 1;
-  return heightFt * period * directionFactor(fromDeg, facingDeg);
+  return heightFt * period * directionFactor(fromDeg, facingDeg) * windowFactor(fromDeg, swellWindow, rules);
 }
 
 // One model at one hour: { surfHeightFt, windChopShare }. The chop share is the part of the
@@ -61,6 +76,7 @@ export function surfAt(reading, spot, rules) {
       reading[`${prefix}DirectionDeg`],
       spot.facingDeg,
       rules,
+      spot.swellWindow,
     ),
   })).filter((part) => part.surf !== null);
 
@@ -72,7 +88,14 @@ export function surfAt(reading, spot, rules) {
       windChopShare: energy > 0 ? chop ** 2 / energy : null,
     };
   }
-  const total = partSurfFt(reading.waveHeightFt, reading.wavePeriodS, reading.waveDirectionDeg, spot.facingDeg, rules);
+  const total = partSurfFt(
+    reading.waveHeightFt,
+    reading.wavePeriodS,
+    reading.waveDirectionDeg,
+    spot.facingDeg,
+    rules,
+    spot.swellWindow,
+  );
   return { surfHeightFt: total === null ? null : total * spot.surfFactor, windChopShare: null };
 }
 

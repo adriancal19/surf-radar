@@ -23,18 +23,23 @@ export function isBlownOut(windChopShare, windEffect, profile) {
 }
 
 // Score for one window of conditions, from the estimated surf at the beach plus nudges for
-// how clean the sea is and what the wind is doing. Period isn't scored again: it's already in
-// the surf estimate. A blown-out window is capped, however big. Returns null if there's no
-// surf estimate.
-export function scoreConditions({ surfHeightFt, windChopShare, windEffect = 0, blownOut = false }, profile) {
+// how clean the sea is, what the wind is doing and the tide. Period isn't scored again: it's
+// already in the surf estimate. A blown-out or shorebreak window is capped, however big.
+// Returns null if there's no surf estimate.
+export function scoreConditions(
+  { surfHeightFt, windChopShare, windEffect = 0, blownOut = false, tideEffect = 0, shorebreak = false },
+  profile,
+) {
   if (!Number.isFinite(surfHeightFt)) return null;
   if (surfHeightFt < profile.minSurfFt) return MIN_SCORE;
 
   const size = interpolate(profile.sizeCurve, surfHeightFt);
   // Unknown makeup leaves the score alone rather than counting as clean or choppy.
   const clean = Number.isFinite(windChopShare) ? interpolate(profile.chopCurve, windChopShare) : 0;
-  const nudge = Math.min(profile.maxBonus, clean + windEffect);
-  const ceiling = blownOut ? profile.blownOut.maxScore : MAX_SCORE;
+  const nudge = Math.min(profile.maxBonus, clean + windEffect) + tideEffect;
+  let ceiling = MAX_SCORE;
+  if (blownOut) ceiling = Math.min(ceiling, profile.blownOut.maxScore);
+  if (shorebreak) ceiling = Math.min(ceiling, profile.shorebreak.maxScore);
   return Math.min(ceiling, Math.max(MIN_SCORE, size + nudge));
 }
 

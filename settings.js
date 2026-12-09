@@ -28,7 +28,28 @@ export const settings = {
 
   // The surf estimate: offshore height × the spot's surfFactor (spots.js) × this period factor.
   // Starting guesses, with South Beach checked against its cam on 2026-11-17.
+  // High tide on a small day. Each spot uses the nearest ocean-side NOAA tide station
+  // (tideStation in spots.js). Starting guesses, checked against Juno on 2026-12-09.
+  tide: {
+    // How close to high tide counts, from 0 (low) to 1 (high), averaged over the window:
+    // no effect up to highFrom, the full effect from highFull.
+    highFrom: 0.6,
+    highFull: 0.9,
+    // Surf this size or smaller gets the full effect; from smallUpToFt up there's none.
+    smallFullFt: 1.5,
+    smallUpToFt: 3,
+    // The most points high tide can take off.
+    maxPenalty: 2,
+    // An effect this bad or worse counts as shorebreak and caps the rating (see shorebreak).
+    shorebreakEffect: -1,
+  },
+
   surf: {
+    // Swell from outside a spot's swell window (spots.js) keeps this much, reached this
+    // many degrees past the window's edge.
+    blockedKeep: 0.25,
+    windowTaperDeg: 15,
+
     // [wave period in seconds, factor]. Longer periods lose less crossing the shelf and
     // grow more in shallow water.
     periodCurve: [
@@ -142,6 +163,13 @@ export const settings = {
       // maxWindEffect or worse). Size doesn't make up for it, so the score can't go above
       // maxScore however big it is. Checked against the Juno Beach Pier cams on 2026-11-17:
       // head high and overhead, but no lines.
+      // Shorebreak: small surf at high tide breaking right on the sand (see tide below). Size
+      // doesn't make up for it either. Checked against the Juno Beach Pier cams on
+      // 2026-12-09: 1–2 ft at high tide, breaking on the shoreline and not surfable.
+      shorebreak: {
+        maxScore: 1,
+      },
+
       blownOut: {
         minChopShare: 0.65,
         maxWindEffect: -1,

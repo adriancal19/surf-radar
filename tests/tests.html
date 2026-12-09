@@ -29,7 +29,9 @@
       import { averageDirection, buildBuoyStatus, buildSpotForecast, localHourKey } from '../src/pipeline.js';
       import { ALL_DAY, applyView, bestDay, bestDayInRange, bestDayInView, bestTimeToGo, daysInView, DEFAULT_VIEW, keepKnownDates, toggleDate, formatDrive, formatDriveShort, restoreView, slotForTime } from '../src/filters.js';
       import { interpolate, isBlownOut, scoreConditions, scoreDay, toRating } from '../src/rating.js';
-      import { addSurfSeries, angleBetween, bodyLabel, chopNote, directionFactor, partSurfFt, surfAt, surfRange } from '../src/surf.js';
+      import { addSurfSeries, angleBetween, bodyLabel, chopNote, directionFactor, partSurfFt, surfAt, surfRange, windowFactor } from '../src/surf.js';
+      import { clockTime, tideAt, tideEffect, tideForWindow, turnsOn } from '../src/tide.js';
+      import { parseTides } from '../src/sources/tides.js';
       import { parseMarineLocation, parseWindLocation } from '../src/sources/open-meteo.js';
       import { dailyAverages, forecastByDay, LEADS, previousRunFields, trackRecord } from '../src/track.js';
 
@@ -619,6 +621,64 @@
       same('track: days with few buoy readings and today are left out', record[0].days, 2);
       same('track: a lead with nothing to compare has no score', record[1], { lead: 3, missFt: null, biasFt: null, days: 0 });
       same('track: one row per lead', record.map((row) => row.lead), LEADS);
+
+      // --- Swell windows ---
+      const cocoaWindow = [40, 160];
+      same('window: swell inside the window counts in full', windowFactor(90, cocoaWindow, surfRules), 1);
+      same('window: the edge itself is inside', windowFactor(40, cocoaWindow, surfRules), 1);
+      same('window: just outside is cut part way', windowFactor(32.5, cocoaWindow, surfRules), 0.625);
+      same('window: well outside keeps only a little', windowFactor(10, cocoaWindow, surfRules), surfRules.blockedKeep);
+      same('window: a window can wrap past north', windowFactor(0, [330, 30], surfRules), 1);
+      same('window: no window counts in full', windowFactor(10, null, surfRules), 1);
+      same('window: an unknown direction counts in full', windowFactor(null, cocoaWindow, surfRules), 1);
+      const spotById = (id) => spots.find((spot) => spot.id === id);
+      const northSwell = { swellHeightFt: 4, swellPeriodS: 9, swellDirectionDeg: 15 };
+      check('window: Cape Canaveral shelters Cocoa from a north swell that reaches Sebastian', surfAt(northSwell, spotById('cocoa-beach'), surfRules).surfHeightFt < 0.5 * surfAt(northSwell, spotById('sebastian-inlet'), surfRules).surfHeightFt);
+      const eastSwell = { swellHeightFt: 4, swellPeriodS: 9, swellDirectionDeg: 85 };
+      check('window: an east swell reaches Cocoa unblocked', Math.abs(surfAt(eastSwell, spotById('cocoa-beach'), surfRules).surfHeightFt - partSurfFt(4, 9, 85, spotById('cocoa-beach').facingDeg, surfRules) * spotById('cocoa-beach').surfFactor) < 1e-9);
+
+      // --- Tides ---
+      const tideRules = settings.tide;
+      const simpleTurns = [{ time: '2026-12-09T00:00', ft: 0, type: 'L' }, { time: '2026-12-09T06:00', ft: 3, type: 'H' }, { time: '2026-12-09T12:00', ft: 1, type: 'L' }];
+      const halfway = tideAt(simpleTurns, '2026-12-09T03:00');
+      check('tide: halfway between low and high is half height, rising', close(halfway.ft, 1.5) && close(halfway.level, 0.5) && halfway.rising, JSON.stringify(halfway));
+      same('tide: the high itself is level 1', tideAt(simpleTurns, '2026-12-09T06:00').level, 1);
+      same('tide: after the high it falls', tideAt(simpleTurns, '2026-12-09T09:00').rising, false);
+      same('tide: outside the turns is unknown', tideAt(simpleTurns, '2026-12-09T13:00'), null);
+      // Jupiter Inlet, south jetty, Dec 9, 2026, from NOAA.
+      const junoTurns = parseTides({ predictions: [
+        { t: '2026-12-09 01:45', v: '0.052', type: 'L' }, { t: '2026-12-09 08:29', v: '2.804', type: 'H' },
+        { t: '2026-12-09 14:12', v: '0.68', type: 'L' }, { t: '2026-12-09 20:28', v: '2.565', type: 'H' },
+      ] });
+      same('tide: reads NOAA predictions', junoTurns[1], { time: '2026-12-09T08:29', ft: 2.804, type: 'H' });
+      same('tide: turns on a date', turnsOn(junoTurns, '2026-12-09').length, 4);
+      const junoMorning = tideForWindow(junoTurns, '2026-12-09', { startHour: 6, endHour: 10 });
+      const junoMidday = tideForWindow(junoTurns, '2026-12-09', { startHour: 10, endHour: 14 });
+      check('tide: Juno this morning was near high tide', junoMorning.level > 0.85, `got ${junoMorning.level}`);
+      same('tide: the morning knows when the high was', junoMorning.high.time, '2026-12-09T08:29');
+      check('tide: by midday the tide was dropping', junoMidday.level < 0.6 && !junoMidday.rising, JSON.stringify(junoMidday));
+      same('tide: a time like 8:29 am', clockTime('2026-12-09T08:29'), '8:29 am');
+      same('tide: afternoon times', clockTime('2026-12-09T14:05'), '2:05 pm');
+      same('tide: small surf at high tide loses the most', tideEffect(1, 1.2, tideRules), { effect: -2, shorebreak: true });
+      same('tide: low tide costs nothing', tideEffect(0.2, 1.2, tideRules), { effect: 0, shorebreak: false });
+      same('tide: 3 ft and up break out on the bar', tideEffect(1, 3, tideRules), { effect: 0, shorebreak: false });
+      same('tide: 2.25 ft at high tide is right at the shorebreak line', tideEffect(1, 2.25, tideRules), { effect: -1, shorebreak: true });
+      same('tide: unknown tide costs nothing', tideEffect(null, 1.2, tideRules), { effect: 0, shorebreak: false });
+      same('rating: high tide takes off its effect', score(2) + -1, scoreConditions({ surfHeightFt: 2, tideEffect: -1 }, profile));
+      same('rating: shorebreak caps the rating at 1', scoreConditions({ surfHeightFt: 5, tideEffect: 0, shorebreak: true }, profile), 1);
+      // The Juno cams on Dec 9, 2026 at 8:21–8:27 am: 1–2 ft, glassy, breaking on the shoreline.
+      const junoRating = (window) => toRating(scoreConditions({ surfHeightFt: 1.6, windChopShare: 0, windEffect: 0.5, ...Object.fromEntries(Object.entries(tideEffect(window.level, 1.6, tideRules)).map(([key, value]) => [key === 'effect' ? 'tideEffect' : key, value])) }, profile));
+      same('tide: Juno at high tide on Dec 9 rates 1, like the cams', junoRating(junoMorning), 1);
+      check('tide: the same surf at midday, tide dropping, is worth it', junoRating(junoMidday) >= 3);
+      const tidalSpot = buildSpotForecast({ id: 'tidal' }, data, settings, '2026-11-06T05:00', null, [], [
+        { time: '2026-11-06T00:00', ft: 3, type: 'H' }, { time: '2026-11-06T06:00', ft: 0, type: 'L' }, { time: '2026-11-06T12:00', ft: 3, type: 'H' }, { time: '2026-11-06T18:00', ft: 0, type: 'L' },
+      ]).days[0];
+      same('tide: each slot gets its tide', tidalSpot.slots.midday.tide.high.time, '2026-11-06T12:00');
+      same('tide: each day lists its turns', tidalSpot.tides.length, 4);
+      same('tide: a small high-tide window is flagged as shorebreak', [tidalSpot.slots.midday.final.shorebreak, tidalSpot.slots.midday.rating], [true, 1]);
+      same('tide: the low-tide window is left alone', tidalSpot.slots.evening.final.tideEffect, 0);
+      same('tide: no tide data means no tide effect', firstDay.slots.morning.final.tideEffect, 0);
+      check('spots: every spot has a tide station', spots.every((spot) => /^\d{7}$/.test(spot.tideStation)));
 
       // --- Map ---
       const pins = layoutPins(spots);

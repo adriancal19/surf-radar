@@ -33,6 +33,7 @@ import { fetchPreviousRuns } from './sources/open-meteo.js';
 import { forecastByDay, previousRunFields, trackRecord } from './track.js';
 import { ratingLabel } from './rating.js';
 import { bodyLabel, chopNote, surfRange } from './surf.js';
+import { clockTime } from './tide.js';
 
 const main = document.querySelector('#main');
 const status = document.querySelector('#status');
@@ -173,6 +174,32 @@ function windNote(slot) {
   return '';
 }
 
+// High tide on a small day: "High tide at 8:29 am, likely breaking on the sand".
+function tideText(slot) {
+  const at = slot.tide?.high ? ` at ${clockTime(slot.tide.high.time)}` : '';
+  if (slot.final?.shorebreak) return `High tide${at}, likely breaking on the sand`;
+  if (slot.final?.tideEffect <= -0.25) return `Near high tide${at}, may be weak`;
+  return null;
+}
+
+// Everything worth flagging under a rating: the tide first, since it can sink a day, then the wind.
+function slotNotes(slot) {
+  const tide = tideText(slot);
+  return `${tide ? `<span class="wind-warning">${icon('wave', 14)} ${tide}</span>` : ''}${windNote(slot)}`;
+}
+
+function tideInline(slot) {
+  const tide = tideText(slot);
+  return tide ? ` · <span class="wind-warning-inline">${tide}</span>` : '';
+}
+
+// "Tides: low 1:45 am · high 8:29 am · low 2:12 pm · high 8:28 pm".
+function tideTimes(day) {
+  if (!day.tides?.length) return '';
+  const turns = day.tides.map((turn) => `${turn.type === 'H' ? 'high' : 'low'} ${clockTime(turn.time)}`);
+  return `<p>Tides: ${turns.join(' · ')}.</p>`;
+}
+
 function windInline(slot) {
   if (slot.windWarning) return ` · <span class="wind-warning-inline">${windText(slot)}</span>`;
   if (slot.windGood) return ` · <span class="wind-good-inline">${slot.windGood}</span>`;
@@ -248,7 +275,7 @@ function renderTopPick() {
           ${drive ? `<span>${icon('car')} ${drive}</span>` : ''}
         </span>
         <span class="top-pick-small">${offshoreNote(slot.final)}</span>
-        ${windNote(slot)}
+        ${slotNotes(slot)}
       </span>
       <span class="top-pick-rating">
         ${ratingBadge(slot.rating)}
@@ -387,7 +414,7 @@ function renderSpotRow(spot) {
             <span class="row-value">${formatBody(final)}</span>
           </span>
           <span class="row-small">${offshoreNote(final)}</span>
-          ${best ? windNote(best.slot) : ''}
+          ${best ? slotNotes(best.slot) : ''}
         </span>
       </a>
     </li>`;
@@ -583,7 +610,7 @@ function renderWindowLine(slot) {
   return `
     <li>
       ${icon(TIME_ICONS[slot.name], 15)}
-      <span><strong>${label}:</strong> rated ${slot.rating ?? MISSING} · ${formatSurf(slot.final)}, ${formatBody(slot.final).toLowerCase()} · ${formatWind(slot.wind, slot.windKind)}${windInline(slot)}
+      <span><strong>${label}:</strong> rated ${slot.rating ?? MISSING} · ${formatSurf(slot.final)}, ${formatBody(slot.final).toLowerCase()} · ${formatWind(slot.wind, slot.windKind)}${tideInline(slot)}${windInline(slot)}
         <span class="window-small">${makeupNote(slot.final)}</span></span>
     </li>`;
 }
@@ -615,12 +642,13 @@ function renderDay(day) {
               <span>${slot.confidence}${timeNote}</span>
               <span class="row-value">${formatBody(slot.final)} · ${formatWind(slot.wind, slot.windKind)}</span>
             </span>
-            ${windNote(slot)}
+            ${slotNotes(slot)}
             ${day.flags.map((flag) => `<span class="day-flag">${icon('storm', 14)} ${escapeHtml(flag.text)}</span>`).join('')}
           </span>
         </summary>
         <div class="day-more">
           <ul>${Object.values(day.slots).map(renderWindowLine).join('')}</ul>
+          ${tideTimes(day)}
           ${spreadNote}
         </div>
       </details>
@@ -642,7 +670,7 @@ function renderSpot(spot) {
     <section>
       <h2>${icon('sun', 18)} Day by day</h2>
       <div class="controls">${timeRow()}</div>
-      <p class="intro">Tap a day to compare morning, midday and evening. Offshore or light wind lifts the rating a little; onshore wind lowers it.</p>
+      <p class="intro">Tap a day to compare morning, midday and evening. Offshore or light wind lifts the rating a little; onshore wind lowers it. Small waves at high tide often break right on the sand, so those times rate low.</p>
       <ol class="day-list" id="day-list">${spot.days.map(renderDay).join('')}</ol>
     </section>`;
   updateChips();
