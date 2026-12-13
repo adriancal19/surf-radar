@@ -33,6 +33,16 @@
 // clockwise, before local land gets in the way. Cape Canaveral blocks north swells from
 // Cocoa Beach, and to a lesser degree from Melbourne. Other spots rely on facingDeg alone.
 //
+// swellFacingDeg, where set, is the direction swell reaches the beach best from, when that
+// differs from facingDeg. South of the Bahamas' reach, swell mostly comes down from the
+// northeast. Wind is still judged against facingDeg.
+//
+// Jupiter, Haulover and South Beach were fitted on 2026-12-13 against 157 sightings over
+// three months from @jupitersurfreport and @islandwatersportsmiami (docs/cam-checks.csv;
+// rerun with node scripts/check-cams.js). The fit opened Jupiter and South Beach to
+// northeast swell, and blocked north swell at Haulover, where the inlet's north jetty
+// shelters the Bal Harbour side. Spots in between keep their earlier estimates.
+//
 // beach is the shore itself, used to draw the map.
 //
 // cams are links to free public pages, never embedded or re-hosted. Streams move and go
@@ -132,9 +142,10 @@ export const spots = [
     lat: 26.958,
     lon: -79.958,
     buoyId: '41114',
-    surfFactor: 0.7,
+    surfFactor: 0.67,
     facingDeg: 75,
     tideStation: '8722495',
+    swellFacingDeg: 55,
     driveMinutes: { doral: 94 },
     cams: [
       { label: 'Jupiter Inlet and beach (Jupiter Daily)', url: 'https://www.jupiterdaily.com/all-jupiter-fl-live-cams/' },
@@ -252,9 +263,10 @@ export const spots = [
     lat: 25.9,
     lon: -80.11,
     buoyId: '41122',
-    surfFactor: 0.5,
+    surfFactor: 0.6,
     facingDeg: 95,
     tideStation: '8723080',
+    swellWindow: [30, 200],
     driveMinutes: { doral: 33 },
     cams: [{ label: 'Haulover Inlet (Salty Forecast)', url: 'https://saltyforecast.com/cams/haulover-inlet-cam' }],
   },
@@ -265,9 +277,10 @@ export const spots = [
     lat: 25.78,
     lon: -80.115,
     buoyId: '41122',
-    surfFactor: 0.48,
+    surfFactor: 0.57,
     facingDeg: 95,
     tideStation: '8723080',
+    swellFacingDeg: 45,
     driveMinutes: { doral: 29 },
     cams: [
       { label: 'South Beach (SkylineWebcams)', url: 'https://www.skylinewebcams.com/en/webcam/united-states/florida/miami/south-beach.html' },
