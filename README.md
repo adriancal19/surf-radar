@@ -66,6 +66,8 @@ There's no server. The site is plain HTML, CSS and JavaScript on GitHub Pages, a
 
 **Getting the size right isn't enough.** On Dec 9 the site called Juno 1–2 ft and Fair. The size was right, but the cams showed it breaking right on the shoreline: the screenshots were taken at high tide, 8:29 am at the Jupiter Inlet jetty, when small waves roll over the bar and only break on the sand. Each spot now uses the nearest ocean-side NOAA tide station, works out how close each time window is to high tide, and takes points off small surf near high tide, capping it at 1 when it's shorebreak. Bigger surf still breaks out on the bar, so the effect fades out by about 3 ft. The same change gave spots their own swell windows where land blocks swell, starting with Cape Canaveral sheltering Cocoa Beach from north swells.
 
+**Checking against what people saw.** Two accounts post the surf every day, at Jupiter and at Haulover. 157 of those posts over three months went into `docs/cam-checks.csv`, and `scripts/check-cams.js` rebuilds what the site would have said for each one. That showed swell direction matters differently at each spot: South Beach and Jupiter take swell best from the northeast, while Haulover's jetty blocks north swell. It also showed strong onshore wind blows a day out on its own. Fitting those lifted the ratings that match what was seen from 68% to 82% (`docs/cam-checks.md`).
+
 **Checking itself.** Open-Meteo keeps the forecasts each model made 1, 3 and 5 days before every hour of the last month, and NOAA keeps about 45 days of buoy readings. Comparing the two shows the offshore forecast typically missing by under a foot a day or three out, and running about half a foot high. That only checks the offshore part; the beach estimate is still checked against cams.
 
 **Recommending only what's reachable.** An early version suggested a spot "this evening" at 3:30 pm, even though the drive would end around sunset. Today's times now count only if you could get there with 90 minutes left to surf.
@@ -74,7 +76,7 @@ There's no server. The site is plain HTML, CSS and JavaScript on GitHub Pages, a
 
 ## Known limitations
 
-- **Surf heights are estimates.** They come from offshore models, usually 12–22 km out, scaled by period, direction and per-spot factors that are starting guesses. Only South Beach and Jupiter have been checked against cams so far.
+- **Surf heights are estimates.** They come from offshore models, usually 12–22 km out, scaled by period, direction and per-spot factors. Jupiter, Haulover and South Beach are fitted to real sightings; the other spots are still estimates.
 - **Tide effects are a single rule for every spot.** Some breaks may handle high tide better than others; the rule can be tuned per spot as cam checks come in.
 - **Wind effects are starting guesses** too, and the free wind data has a daily limit per visitor.
 - **Ratings aren't fully tuned yet.** They rest on my starting preferences and need checking against more real sessions.
@@ -103,6 +105,7 @@ src/sources/                 Open-Meteo, NDBC, NHC and NOAA tide data
 scripts/                     code the scheduled GitHub jobs run
 .github/workflows/           the schedules
 tests/tests.html             the test suite
+docs/cam-checks.csv          real surf seen at the beach; check with scripts/check-cams.js
 ```
 
 ## Run it

@@ -38,10 +38,10 @@ export function angleBetween(a, b) {
 
 // 1 for waves coming straight in, less at an angle, 0 from 90° off or more. Directions are
 // where the waves come from. An unknown direction counts in full.
-export function directionFactor(fromDeg, facingDeg) {
+export function directionFactor(fromDeg, facingDeg, power = 0.5) {
   if (!Number.isFinite(fromDeg)) return 1;
   const off = angleBetween(fromDeg, facingDeg);
-  return off >= 90 ? 0 : Math.sqrt(Math.cos(off * toRadians));
+  return off >= 90 ? 0 : Math.cos(off * toRadians) ** power;
 }
 
 // 1 inside a spot's swell window [fromDeg, toDeg] (clockwise), dropping to rules.blockedKeep
@@ -61,7 +61,8 @@ export function windowFactor(fromDeg, swellWindow, rules) {
 export function partSurfFt(heightFt, periodS, fromDeg, facingDeg, rules, swellWindow = null) {
   if (!Number.isFinite(heightFt) || heightFt <= 0) return null;
   const period = Number.isFinite(periodS) && periodS > 0 ? interpolate(rules.periodCurve, periodS) : 1;
-  return heightFt * period * directionFactor(fromDeg, facingDeg) * windowFactor(fromDeg, swellWindow, rules);
+  const direction = directionFactor(fromDeg, facingDeg, rules.directionPower ?? 0.5);
+  return heightFt * period * direction * windowFactor(fromDeg, swellWindow, rules);
 }
 
 // One model at one hour: { surfHeightFt, windChopShare }. The chop share is the part of the
@@ -78,7 +79,10 @@ export function surfAt(reading, spot, rules) {
       rules,
       spot.swellWindow,
     ),
-  })).filter((part) => part.surf !== null);
+  }))
+    .filter((part) => part.surf !== null)
+    // Wind chop and swell of the same height don't make the same surf, so chop has its own gain.
+    .map((part) => (part.prefix === 'windWave' ? { ...part, surf: part.surf * (rules.windChopGain ?? 1) } : part));
 
   if (parts.length) {
     const energy = parts.reduce((sum, part) => sum + part.surf ** 2, 0);

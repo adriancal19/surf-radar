@@ -26,24 +26,26 @@ export const settings = {
     maxSpots: 5,
   },
 
-  // The surf estimate: offshore height × the spot's surfFactor (spots.js) × this period factor.
-  // Starting guesses, with South Beach checked against its cam on 2026-11-17.
   // High tide on a small day. Each spot uses the nearest ocean-side NOAA tide station
-  // (tideStation in spots.js). Starting guesses, checked against Juno on 2026-12-09.
+  // (tideStation in spots.js). Fitted on 2026-12-13 against 157 sightings at Jupiter, Haulover
+  // and South Beach (docs/cam-checks.csv): clean 2–3 ft at a dawn high tide was still
+  // surfable, while 1–2 ft at high tide broke on the sand.
   tide: {
     // How close to high tide counts, from 0 (low) to 1 (high), averaged over the window:
     // no effect up to highFrom, the full effect from highFull.
     highFrom: 0.6,
     highFull: 0.9,
     // Surf this size or smaller gets the full effect; from smallUpToFt up there's none.
-    smallFullFt: 1.5,
-    smallUpToFt: 3,
+    smallFullFt: 1.25,
+    smallUpToFt: 2.5,
     // The most points high tide can take off.
     maxPenalty: 2,
     // An effect this bad or worse counts as shorebreak and caps the rating (see shorebreak).
-    shorebreakEffect: -1,
+    shorebreakEffect: -1.25,
   },
 
+  // The surf estimate: for each wave part, height × period factor × direction factor, then
+  // × the spot's surfFactor (src/surf.js and spots.js).
   surf: {
     // Swell from outside a spot's swell window (spots.js) keeps this much, reached this
     // many degrees past the window's edge.
@@ -159,20 +161,23 @@ export const settings = {
       // glassy waist-high day is Good rather than Great.
       maxBonus: 0.5,
 
-      // Blown out: mostly chop with onshore or strong wind on top (a wind effect of
-      // maxWindEffect or worse). Size doesn't make up for it, so the score can't go above
-      // maxScore however big it is. Checked against the Juno Beach Pier cams on 2026-11-17:
-      // head high and overhead, but no lines.
-      // Shorebreak: small surf at high tide breaking right on the sand (see tide below). Size
-      // doesn't make up for it either. Checked against the Juno Beach Pier cams on
-      // 2026-12-09: 1–2 ft at high tide, breaking on the shoreline and not surfable.
+      // Shorebreak: small surf at high tide breaking right on the sand (see tide above). Size
+      // doesn't make up for it. Checked against the Juno Beach Pier cams on 2026-12-09: 1–2 ft
+      // at high tide, breaking on the shoreline and not surfable.
       shorebreak: {
         maxScore: 1,
       },
 
+      // Blown out: mostly chop with onshore or strong wind on top (a wind effect of
+      // maxWindEffect or worse), or strong onshore wind on its own (strongWindEffect or
+      // worse). Size doesn't make up for it, so the score can't go above maxScore however big
+      // it is. Checked against the Juno Beach Pier cams on 2026-11-17, and against 157
+      // sightings on 2026-12-13: of 18 times with 20+ mph onshore wind, all but one were seen as
+      // marginal at best.
       blownOut: {
         minChopShare: 0.65,
         maxWindEffect: -1,
+        strongWindEffect: -1.5,
         maxScore: 2,
       },
 

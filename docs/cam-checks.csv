@@ -1,0 +1,166 @@
+# Real surf seen at the beach, to check the forecast against. One row per clip or caption.
+# Gathered 2026-12-13 from the daily posts of @jupitersurfreport (Jupiter to Juno) and
+# @islandwatersportsmiami (Haulover Inlet, filmed from Bal Harbour). Sizes are wave faces in
+# feet, judged from the clip or taken from the caption. "caption" rows are what a Haulover
+# post said about South Beach. Times are when it was posted, local time; clips are filmed
+# shortly before. surface: glassy, clean, bumpy, choppy, blown_out. wind: calm, offshore
+# (spray off the lip), whitecaps, none (nothing visible). breaking: none, shore (shorebreak),
+# inside, bar (outer sandbar). Check it with: node scripts/check-cams.js
+spot,date,posted,size_ft,surface,wind,breaking,surfable,surfers,confidence,source,note
+jupiter-inlet,2026-09-15,08:15,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-09-16,07:33,1-2,clean,none,shore,no,0,medium,clip,inlet sandbar
+haulover,2026-09-16,10:31,0-1,clean,none,shore,no,0,high,clip,caption: E 10-15 mph no rideable waves
+jupiter-inlet,2026-09-17,07:47,2-3,choppy,whitecaps,bar,marginal,2,medium,clip,Carlin Park
+haulover,2026-09-17,10:28,0-0.5,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-09-18,07:43,3-4,clean,none,bar,yes,5,medium,clip,
+haulover,2026-09-18,10:02,0,glassy,calm,none,no,0,high,clip,
+haulover,2026-09-19,09:27,0,glassy,calm,none,no,0,high,clip,
+haulover,2026-09-20,15:41,0,glassy,calm,none,no,0,high,clip,filmed inside the inlet
+jupiter-inlet,2026-09-23,08:41,0.5-1.5,clean,none,shore,no,0,medium,clip,
+haulover,2026-09-23,10:18,0.5-1,clean,none,inside,no,2,medium,clip,caption: shin high; high tide 8:20
+jupiter-inlet,2026-09-24,09:24,4-6,clean,offshore,bar,yes,3,medium,clip,inlet sandbar
+haulover,2026-09-24,10:19,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-09-24,17:51,3-4,bumpy,none,bar,yes,2,medium,clip,Carlin Park
+haulover,2026-09-25,08:27,0-1,glassy,calm,shore,no,0,high,clip,caption: trace of north swell not rideable; high tide 9:15
+south-beach,2026-09-25,08:27,3-4,,,,yes,,low,caption,Haulover post: South Beach waist to chest
+jupiter-inlet,2026-09-25,08:27,4-5,clean,offshore,bar,yes,0,medium,clip,
+jupiter-inlet,2026-09-25,12:41,5-6,bumpy,none,bar,yes,1,medium,clip,Carlin Park
+jupiter-inlet,2026-09-26,08:20,3-4,clean,none,bar,yes,0,low,clip,Carlin Park
+haulover,2026-09-26,09:03,0-1,clean,none,shore,no,0,high,clip,caption: north swell nothing rideable; high tide 10:05
+south-beach,2026-09-26,09:03,1-2,,,,marginal,,low,caption,Haulover post: South Beach knee high
+jupiter-inlet,2026-09-26,13:29,4-5,bumpy,none,bar,yes,1,low,clip,inlet sandbar
+jupiter-inlet,2026-09-27,07:54,3-4,clean,offshore,bar,yes,0,low,clip,
+haulover,2026-09-27,08:57,0-1,clean,none,shore,no,0,high,clip,caption: north swell nothing rideable; high tide 10:40
+south-beach,2026-09-27,08:57,1-2,,,,marginal,,low,caption,Haulover post: South Beach knee high barely rideable
+haulover,2026-09-27,10:04,1-2,clean,none,inside,no,0,medium,clip,caption: surge but nothing rideable with the high tide
+south-beach,2026-09-27,16:11,2-3,clean,none,shore,marginal,2,medium,clip,filmed at South Beach; thigh to waist sets
+jupiter-inlet,2026-09-28,07:38,4-5,clean,offshore,bar,yes,0,medium,clip,
+haulover,2026-09-28,09:22,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-09-28,12:14,3-4,bumpy,none,bar,yes,1,medium,clip,Carlin Park
+jupiter-inlet,2026-09-29,07:47,3-4,clean,none,bar,yes,3,medium,clip,
+haulover,2026-09-29,09:59,0,glassy,calm,none,no,0,high,clip,
+haulover,2026-09-30,17:42,0-1,bumpy,none,shore,no,0,medium,clip,caption: E 10-15 mph
+haulover,2026-10-01,10:14,2-3,choppy,whitecaps,inside,marginal,0,medium,clip,caption: ESE 15-20 waist poor with incoming tide
+haulover,2026-10-01,18:48,1-2,bumpy,none,inside,marginal,0,medium,clip,
+haulover,2026-10-02,09:32,1-1.5,bumpy,whitecaps,shore,no,0,medium,clip,caption: ESE 15 knee poor with incoming tide
+jupiter-inlet,2026-10-03,08:05,2-3,bumpy,whitecaps,bar,marginal,0,medium,clip,
+haulover,2026-10-03,08:30,1-2,bumpy,none,inside,marginal,0,medium,clip,caption: SE 15 knee to thigh near low tide
+haulover,2026-10-04,08:02,1-2,bumpy,none,inside,marginal,0,medium,clip,caption: SE 15 knee to thigh longboard
+jupiter-inlet,2026-10-04,12:18,2-3,clean,none,inside,yes,0,medium,clip,
+jupiter-inlet,2026-10-05,08:26,1-2,clean,none,shore,no,0,medium,clip,
+jupiter-inlet,2026-10-06,08:31,0,glassy,calm,none,no,0,high,clip,
+haulover,2026-10-06,09:16,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-10-07,07:35,0-1,glassy,calm,none,no,0,medium,clip,
+haulover,2026-10-07,09:26,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-10-08,09:46,3-4,bumpy,none,bar,yes,5,medium,clip,
+haulover,2026-10-08,09:49,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-10-09,07:11,2-3,bumpy,none,shore,marginal,0,medium,clip,tide looks high
+haulover,2026-10-09,09:59,0-0.5,bumpy,none,none,no,0,high,clip,caption: SE 10-15 just after high tide
+haulover,2026-10-10,09:26,0,clean,none,none,no,0,high,clip,
+haulover,2026-10-11,11:41,0-1,bumpy,none,shore,no,1,high,clip,caption: SE 10-15 just after high tide
+jupiter-inlet,2026-10-12,08:04,1-2,clean,none,shore,no,0,medium,clip,
+jupiter-inlet,2026-10-13,08:14,2-3,clean,none,bar,yes,2,medium,clip,
+jupiter-inlet,2026-10-14,07:57,2-3,bumpy,whitecaps,bar,marginal,0,medium,clip,
+haulover,2026-10-14,10:28,0,clean,none,none,no,0,high,clip,
+haulover,2026-10-16,10:11,0,clean,none,none,no,0,high,clip,
+haulover,2026-10-17,09:24,0,glassy,calm,none,no,0,high,clip,
+haulover,2026-10-18,08:13,2-3,choppy,whitecaps,inside,marginal,0,medium,clip,caption: NE 20-25 waist mushy
+jupiter-inlet,2026-10-18,13:31,4-5,choppy,whitecaps,bar,marginal,0,medium,clip,
+haulover,2026-10-18,17:00,1-3,bumpy,whitecaps,bar,marginal,7,medium,clip,
+jupiter-inlet,2026-10-19,07:29,4-5,choppy,whitecaps,bar,marginal,0,medium,clip,
+haulover,2026-10-19,09:13,2-3,choppy,whitecaps,inside,marginal,2,medium,clip,caption: NE 15-20 thigh to waist falling tide
+haulover,2026-10-19,20:22,2-3,bumpy,none,shore,marginal,2,medium,clip,caption: flat before high tide then waist on the outgoing tide
+jupiter-inlet,2026-10-20,07:50,3-4,choppy,whitecaps,bar,marginal,0,medium,clip,
+jupiter-inlet,2026-10-20,08:44,3-4,bumpy,whitecaps,bar,marginal,0,low,clip,Reef club
+haulover,2026-10-20,09:19,1-3,bumpy,whitecaps,bar,marginal,3,medium,clip,caption: NE 15-20 knee to waist
+haulover,2026-10-21,08:27,0-1,clean,none,shore,no,0,high,clip,caption: NW 5 north swell nothing rideable; South Beach fun
+jupiter-inlet,2026-10-22,08:30,4-6,bumpy,none,bar,marginal,0,low,clip,
+haulover,2026-10-22,09:46,0-1,clean,none,shore,no,0,high,clip,caption: N 5 north swell nothing rideable
+south-beach,2026-10-22,09:46,2-3,,,,marginal,,low,caption,Haulover post: South Beach small waist high
+jupiter-inlet,2026-10-23,07:58,4-6,clean,offshore,bar,yes,5,medium,clip,
+haulover,2026-10-23,08:56,0-1,clean,none,shore,no,0,high,clip,caption: NE 5-10 north swell nothing rideable
+south-beach,2026-10-23,08:56,1-3,,,,marginal,,low,caption,Haulover post: South Beach knee to waist
+jupiter-inlet,2026-10-24,08:45,3-4,bumpy,none,bar,marginal,0,medium,clip,
+haulover,2026-10-24,09:34,1.5-2.5,bumpy,whitecaps,inside,marginal,1,medium,clip,caption: NE 15-20 thigh with the high tide
+jupiter-inlet,2026-10-25,08:20,3-4,choppy,whitecaps,bar,no,0,medium,clip,rain squall
+haulover,2026-10-25,10:03,1-2,choppy,whitecaps,shore,marginal,0,medium,clip,caption: NE 15-20 knee just after high tide
+haulover,2026-10-25,11:14,1-3,bumpy,whitecaps,inside,yes,7,medium,clip,caption: tide going out knee to waist
+haulover,2026-10-25,12:03,2-3,choppy,whitecaps,inside,marginal,0,medium,clip,filmed from the beach
+haulover,2026-10-26,09:35,3-4,blown_out,whitecaps,bar,no,0,medium,clip,caption: NE 25-30 waist to chest poor near high tide
+jupiter-inlet,2026-10-26,11:27,4-6,blown_out,whitecaps,bar,no,0,medium,clip,
+haulover,2026-10-26,13:45,5-6,choppy,whitecaps,bar,yes,10,medium,clip,caption: 20-30 mph tide going out head high
+haulover,2026-10-27,09:27,2-3,blown_out,whitecaps,inside,marginal,0,medium,clip,caption: NE 20-30 waist mushy high tide
+haulover,2026-10-27,14:24,3-4,choppy,whitecaps,bar,yes,4,medium,clip,
+jupiter-inlet,2026-10-27,18:12,4-6,blown_out,whitecaps,bar,no,0,medium,clip,
+haulover,2026-10-28,09:41,0-1,clean,none,shore,no,0,high,clip,
+jupiter-inlet,2026-10-28,10:36,4-6,blown_out,whitecaps,bar,no,0,medium,clip,
+haulover,2026-10-29,09:19,0,clean,none,none,no,0,high,clip,
+jupiter-inlet,2026-10-29,16:33,2-3,choppy,whitecaps,bar,no,0,medium,clip,
+haulover,2026-10-30,08:57,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-10-30,14:40,4-5,bumpy,none,bar,yes,9,medium,clip,
+haulover,2026-10-31,13:19,1-2,choppy,whitecaps,inside,marginal,2,medium,clip,caption: E 15-20 knee to thigh incoming tide
+haulover,2026-11-01,07:13,3-4,blown_out,whitecaps,bar,marginal,1,medium,clip,caption: E 20 waist to chest near low tide
+haulover,2026-11-01,11:44,2-3,choppy,whitecaps,bar,marginal,3,medium,clip,caption: E 20 waist rising tide
+haulover,2026-11-02,08:58,1-3,choppy,whitecaps,inside,marginal,0,medium,clip,caption: ESE 15-20 knee to waist
+jupiter-inlet,2026-11-02,09:37,3-4,choppy,whitecaps,bar,no,0,medium,clip,
+jupiter-inlet,2026-11-03,06:59,3-4,blown_out,whitecaps,bar,no,0,medium,clip,
+haulover,2026-11-03,08:46,2-3,choppy,whitecaps,inside,marginal,1,medium,clip,caption: ESE 20 waist falling tide
+jupiter-inlet,2026-11-04,07:03,1-2,clean,none,inside,marginal,0,low,clip,
+haulover,2026-11-04,08:49,1.5-2.5,choppy,whitecaps,inside,marginal,1,medium,clip,caption: E 15 thigh poor
+haulover,2026-11-05,09:56,0,clean,none,none,no,0,high,clip,
+jupiter-inlet,2026-11-06,07:08,1-2,clean,none,shore,no,0,medium,clip,
+haulover,2026-11-06,09:31,0,clean,none,none,no,0,high,clip,
+haulover,2026-11-07,08:00,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-11-07,09:14,2-3,clean,none,inside,marginal,0,medium,clip,Carlin Park
+jupiter-inlet,2026-11-08,07:20,2-3,clean,none,bar,yes,0,medium,clip,
+haulover,2026-11-08,09:29,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-11-09,07:38,3-4,clean,offshore,bar,yes,0,medium,clip,
+jupiter-inlet,2026-11-10,07:15,3-4,clean,none,bar,yes,0,medium,clip,beside Juno pier
+haulover,2026-11-10,08:59,0,clean,none,none,no,0,high,clip,
+jupiter-inlet,2026-11-11,06:56,1-2,clean,none,shore,marginal,0,medium,clip,beside Juno pier
+haulover,2026-11-11,10:31,0,glassy,calm,none,no,0,high,clip,
+haulover,2026-11-12,11:08,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-11-13,07:10,0-1,glassy,calm,none,no,0,high,clip,
+haulover,2026-11-13,11:22,0,glassy,calm,none,no,0,high,clip,
+haulover,2026-11-14,09:18,0,clean,none,none,no,0,high,clip,caption: N 5-10 no waves here
+south-beach,2026-11-14,09:18,1-2,,,,marginal,,low,caption,Haulover post: South Beach small knee high longboard
+jupiter-inlet,2026-11-15,08:09,1-2,clean,none,shore,no,0,medium,clip,
+haulover,2026-11-15,09:42,0-0.5,clean,none,shore,no,0,high,clip,
+jupiter-inlet,2026-11-16,06:59,1-2,clean,none,shore,no,0,medium,clip,
+haulover,2026-11-16,09:29,0.5-1,bumpy,whitecaps,shore,no,0,medium,clip,caption: NE 10-15 no rideable waves
+jupiter-inlet,2026-11-17,07:08,3-4,choppy,whitecaps,bar,marginal,0,medium,clip,
+haulover,2026-11-17,08:43,4-6,blown_out,whitecaps,bar,marginal,1,medium,clip,caption: E 20-25 chest to head poor
+jupiter-inlet,2026-11-18,06:52,4-5,choppy,whitecaps,bar,marginal,0,medium,clip,
+haulover,2026-11-18,09:27,4-6,blown_out,whitecaps,bar,marginal,3,medium,clip,caption: E 20-25 chest to head poor
+jupiter-inlet,2026-11-19,07:32,4-6,blown_out,whitecaps,bar,no,0,medium,clip,
+haulover,2026-11-19,09:57,4-6,blown_out,whitecaps,bar,marginal,4,medium,clip,caption: E 20 chest to head poor
+jupiter-inlet,2026-11-20,07:04,4-5,clean,none,bar,yes,0,medium,clip,
+haulover,2026-11-20,09:08,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-11-21,07:22,3-4,clean,none,bar,yes,3,medium,clip,
+haulover,2026-11-21,09:24,0,glassy,calm,none,no,0,high,clip,
+haulover,2026-11-22,09:55,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-11-23,07:30,3-4,clean,none,bar,yes,0,medium,clip,
+jupiter-inlet,2026-11-24,12:04,2-3,bumpy,none,bar,marginal,0,medium,clip,
+south-beach,2026-11-26,12:10,1-2,clean,none,inside,marginal,3,medium,clip,filmed at South Beach; knee to thigh
+jupiter-inlet,2026-11-29,08:08,0.5-1,glassy,calm,shore,no,0,medium,clip,
+haulover,2026-11-30,09:51,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-12-02,07:41,1-2,bumpy,none,shore,no,0,low,clip,
+haulover,2026-12-03,08:57,0.5-1,bumpy,whitecaps,shore,no,0,medium,clip,caption: E 10-15 less than knee
+jupiter-inlet,2026-12-03,09:07,0.5-1,clean,none,shore,no,0,medium,clip,
+jupiter-inlet,2026-12-04,07:24,1-2,clean,none,inside,marginal,0,low,clip,
+haulover,2026-12-04,08:39,1-1.5,clean,none,inside,marginal,4,medium,clip,caption: shin to knee
+haulover,2026-12-05,08:42,0,clean,none,none,no,0,high,clip,
+haulover,2026-12-06,11:31,0,clean,none,none,no,0,high,clip,
+haulover,2026-12-07,09:29,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-12-08,08:55,0,glassy,calm,none,no,0,high,clip,
+haulover,2026-12-08,09:15,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-12-09,08:27,1-2,glassy,calm,shore,no,0,high,cam,Juno Beach Pier cam at high tide (sent in chat)
+haulover,2026-12-09,10:15,0,glassy,calm,none,no,0,high,clip,
+jupiter-inlet,2026-12-10,09:46,1-2,glassy,calm,inside,marginal,2,medium,clip,
+haulover,2026-12-10,10:44,0,clean,none,none,no,0,high,clip,caption: SW 15
+haulover,2026-12-11,08:04,0,clean,none,none,no,0,high,clip,caption: NW 10
+jupiter-inlet,2026-12-11,11:46,3-4,bumpy,none,bar,yes,1,medium,clip,pier
+haulover,2026-12-12,09:56,0.5-1.5,choppy,whitecaps,shore,no,0,medium,clip,caption: NE 15
+jupiter-inlet,2026-12-12,11:19,2-3,bumpy,whitecaps,inside,marginal,0,medium,clip,
+haulover,2026-12-13,09:51,2-3,choppy,whitecaps,inside,marginal,0,medium,clip,caption: ESE 15-20 waist poor incoming tide
+jupiter-inlet,2026-12-13,10:54,3-4,choppy,whitecaps,bar,marginal,1,medium,clip,red flag

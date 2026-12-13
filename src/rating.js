@@ -16,9 +16,11 @@ export function interpolate(points, x) {
   return points[points.length - 1][1];
 }
 
-// Mostly wind chop with onshore or strong wind on top. Unknown makeup never counts.
+// Mostly wind chop with onshore or strong wind on top, or strong onshore wind on its own.
+// Unknown makeup only counts when the wind alone is enough.
 export function isBlownOut(windChopShare, windEffect, profile) {
-  const { minChopShare, maxWindEffect } = profile.blownOut;
+  const { minChopShare, maxWindEffect, strongWindEffect } = profile.blownOut;
+  if (windEffect <= strongWindEffect) return true;
   return Number.isFinite(windChopShare) && windChopShare >= minChopShare && windEffect <= maxWindEffect;
 }
 

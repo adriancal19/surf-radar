@@ -220,7 +220,9 @@ export function buildSpotForecast(spot, data, settings, nowKey, buoyStatus = nul
     ...data,
     models: addSurfSeries(
       data.models,
-      { surfFactor: spot.surfFactor ?? 1, facingDeg, swellWindow: spot.swellWindow ?? null },
+      // Swell can reach a beach best from a different direction than the beach faces, such as
+      // around the Bahamas. Wind is still judged against the beach itself.
+      { surfFactor: spot.surfFactor ?? 1, facingDeg: spot.swellFacingDeg ?? facingDeg, swellWindow: spot.swellWindow ?? null },
       settings.surf,
     ),
   };

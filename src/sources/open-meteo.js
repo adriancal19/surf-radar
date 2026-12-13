@@ -30,6 +30,9 @@ const MARINE_FIELDS = Object.fromEntries(
   ]),
 );
 
+// The marine fields to ask for, by their Open-Meteo names.
+export const marineApiFields = () => Object.values(MARINE_FIELDS);
+
 function locationParams(spots, settings) {
   return {
     latitude: spots.map((spot) => spot.lat).join(','),
